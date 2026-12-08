@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Menú Pizza</title>
+  <meta name="description" content="Menú de pizzas con precios. Elige tus pizzas y envía el pedido por WhatsApp.">
+  <meta name="theme-color" content="#b3121b">
+  <meta property="og:title" content="Menú Pizza">
+  <meta property="og:description" content="Mozzarella, Pepperoni, Pollo con Katupiri, Bacon con uva pasas, Bordes y Cuatro quesos. Pide por WhatsApp.">
+  <meta property="og:image" content="img/portada.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pizza">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/qrcode/qrcode.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<!--ICONOS: Fluent UI System Icons (MIT), y la porción de pizza dibujada para esta app-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-pizza" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.2 6.3C5 3.3 19 3.3 21.8 6.3l-8.9 15.1a1 1 0 0 1-1.8 0zm2.4 1.4L12 19.8l7.4-12.1C16 5.9 8 5.9 4.6 7.7M8.15 10.2a1.45 1.45 0 1 0 2.9 0 1.45 1.45 0 1 0-2.9 0m5 .4a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0m-2.4 4a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0"/></symbol>
+<symbol id="i-pizza-f" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.2 6.3C5 3.3 19 3.3 21.8 6.3l-8.9 15.1a1 1 0 0 1-1.8 0zM8.15 10.2a1.45 1.45 0 1 0 2.9 0 1.45 1.45 0 1 0-2.9 0m5 .4a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0m-2.4 4a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.01 2.25q1.11.01 2.18.25c.32.07.55.33.59.65l.17 1.53a1.38 1.38 0 0 0 1.92 1.11l1.4-.61c.3-.13.64-.06.85.17a10 10 0 0 1 2.2 3.8c.1.3 0 .63-.26.82l-1.25.92a1.38 1.38 0 0 0 0 2.22l1.25.92c.26.19.36.52.27.82a10 10 0 0 1-2.2 3.8.75.75 0 0 1-.85.17l-1.4-.62a1.38 1.38 0 0 0-1.93 1.12l-.17 1.52a.75.75 0 0 1-.58.65 9.5 9.5 0 0 1-4.4 0 .75.75 0 0 1-.57-.65l-.17-1.52a1.38 1.38 0 0 0-1.93-1.11l-1.4.62a.75.75 0 0 1-.85-.18 10 10 0 0 1-2.2-3.8c-.1-.3 0-.63.26-.82l1.25-.92a1.38 1.38 0 0 0 0-2.22l-1.24-.92a.75.75 0 0 1-.28-.82 10 10 0 0 1 2.2-3.8c.23-.23.57-.3.86-.17l1.4.62c.4.17.86.15 1.25-.08.38-.22.63-.6.68-1.04l.17-1.53a.75.75 0 0 1 .58-.65q1.08-.24 2.2-.25m0 1.5q-.67 0-1.35.12l-.11.97a2.9 2.9 0 0 1-4.03 2.33l-.9-.4A8 8 0 0 0 4.29 9.1l.8.59a2.88 2.88 0 0 1 0 4.64l-.8.59a8 8 0 0 0 1.35 2.32l.9-.4a2.88 2.88 0 0 1 4.02 2.32l.1.99q1.35.22 2.7 0l.1-.99a2.88 2.88 0 0 1 4.02-2.32l.9.4a8 8 0 0 0 1.35-2.32l-.8-.59a2.88 2.88 0 0 1 0-4.64l.8-.59a8 8 0 0 0-1.35-2.32l-.9.4q-.55.24-1.15.24c-1.47 0-2.7-1.1-2.86-2.57l-.11-.97q-.68-.11-1.34-.12M12 8.25a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5m0 1.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5"/></symbol>
+<symbol id="i-settings-f" viewBox="0 0 24 24"><path d="M12.01 2.25q1.11.01 2.18.25c.32.07.55.33.59.65l.17 1.53a1.38 1.38 0 0 0 1.92 1.11l1.4-.61c.3-.13.64-.06.85.17a10 10 0 0 1 2.2 3.8c.1.3 0 .63-.26.82l-1.25.92a1.38 1.38 0 0 0 0 2.22l1.25.92c.26.19.36.52.27.82a10 10 0 0 1-2.2 3.8.75.75 0 0 1-.85.17l-1.4-.62a1.38 1.38 0 0 0-1.93 1.12l-.17 1.52a.75.75 0 0 1-.58.65 9.5 9.5 0 0 1-4.4 0 .75.75 0 0 1-.57-.65l-.17-1.52a1.38 1.38 0 0 0-1.93-1.11l-1.4.62a.75.75 0 0 1-.85-.18 10 10 0 0 1-2.2-3.8c-.1-.3 0-.63.26-.82l1.25-.92a1.38 1.38 0 0 0 0-2.22l-1.24-.92a.75.75 0 0 1-.28-.82 10 10 0 0 1 2.2-3.8c.23-.23.57-.3.86-.17l1.4.62c.4.17.86.15 1.25-.08.38-.22.63-.6.68-1.04l.17-1.53a.75.75 0 0 1 .58-.65q1.08-.24 2.2-.25M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></symbol>
+<symbol id="i-person-info" viewBox="0 0 24 24"><path d="M11.31 15.5q.27-.8.71-1.5H5.25C4.01 14 3 15 3 16.25v.58c0 .89.32 1.75.9 2.43Q6.27 22.01 11 22q.9 0 1.72-.1-.6-.64-1-1.42-.35.03-.72.02c-2.74 0-4.7-.74-5.96-2.21-.34-.41-.54-.93-.54-1.46v-.58c0-.41.34-.75.75-.75zM11 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7m12 14a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0m-9.5 0a4 4 0 1 0 8 0 4 4 0 0 0-8 0m5-2a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-.25 2.5a.75.75 0 0 0-1.5 0v1.75a.75.75 0 0 0 1.5 0z"/></symbol>
+<symbol id="i-person-info-f" viewBox="0 0 24 24"><path d="M11 17.5c0-1.29.38-2.49 1.02-3.5H5.25C4.01 14 3 15 3 16.25v.92q0 .88.51 1.6Q5.85 22 11 22q.9 0 1.72-.1A6.5 6.5 0 0 1 11 17.5M11 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10m12 15.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0m-9.5 0a4 4 0 1 0 8 0 4 4 0 0 0-8 0m5-2a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-.25 2.5a.75.75 0 0 0-1.5 0v1.75a.75.75 0 0 0 1.5 0z"/></symbol>
+<symbol id="i-call" viewBox="0 0 24 24"><path d="m7.06 2.42 1.16-.35c1.33-.4 2.74.24 3.3 1.5l.9 2a2.75 2.75 0 0 1-.63 3.15L10.3 10.1a.3.3 0 0 0-.08.16q-.07.62.85 2.24.68 1.17 1.2 1.64c.25.21.38.26.44.24l2-.61a2.75 2.75 0 0 1 3.04 1.02l1.28 1.77c.8 1.12.66 2.66-.34 3.6l-.88.85a3.8 3.8 0 0 1-3.59.89q-4.12-1.17-7.44-6.93T4.51 5.07a3.8 3.8 0 0 1 2.55-2.65m.43 1.43c-.75.23-1.33.83-1.53 1.6q-.91 3.5 2.12 8.78 3.07 5.28 6.54 6.23c.76.21 1.58.01 2.15-.53l.9-.84c.45-.43.51-1.13.15-1.64l-1.29-1.77a1.25 1.25 0 0 0-1.37-.47l-2.02.62c-1.17.35-2.23-.6-3.37-2.57Q8.6 11.28 8.73 10.1q.08-.64.55-1.09l1.5-1.39c.38-.37.5-.94.28-1.43l-.9-2c-.26-.58-.9-.87-1.5-.69z"/></symbol>
+<symbol id="i-comment" viewBox="0 0 24 24"><path d="M5.25 18A3.25 3.25 0 0 1 2 14.75v-8.5C2 4.45 3.46 3 5.25 3h13.5C20.55 3 22 4.46 22 6.25v8.5c0 1.8-1.46 3.25-3.25 3.25h-5.74L8 21.75a1.25 1.25 0 0 1-2-1V18zm7.26-1.5h6.24c.97 0 1.75-.78 1.75-1.75v-8.5c0-.97-.78-1.75-1.75-1.75H5.25c-.97 0-1.75.78-1.75 1.75v8.5c0 .97.78 1.75 1.75 1.75H7.5v3.75z"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M12 3.25c.41 0 .75.34.75.75v7.25H20a.75.75 0 0 1 0 1.5h-7.25V20a.75.75 0 0 1-1.5 0v-7.25H4a.75.75 0 0 1 0-1.5h7.25V4c0-.41.34-.75.75-.75"/></symbol>
+<symbol id="i-subtract" viewBox="0 0 24 24"><path d="M3.75 11.25h16.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1 0-1.5"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M10.25 3a.75.75 0 0 1 0 1.5h-3.5c-1.24 0-2.25 1-2.25 2.25v10.5l.01.23a2.25 2.25 0 0 0 2.24 2.02h10.5c1.24 0 2.25-1 2.25-2.25v-2a.75.75 0 0 1 1.5 0v2A3.75 3.75 0 0 1 17.25 21H6.75c-2 0-3.64-1.58-3.75-3.56V6.75A3.75 3.75 0 0 1 6.75 3zm4.69-.93a.8.8 0 0 1 .8.11l7 6a.75.75 0 0 1 .03 1.11l-7 6.75a.75.75 0 0 1-1.27-.54v-2.98a7 7 0 0 0-2.94.77 11.4 11.4 0 0 0-3.69 3.3l-.27.36a.75.75 0 0 1-1.35-.45c0-2.86.69-5.59 2.17-7.63a8 8 0 0 1 6.08-3.34V2.65q.07-.4.44-.58M16 6.25c0 .41-.34.75-.75.75a6.6 6.6 0 0 0-5.62 2.75 10 10 0 0 0-1.72 4.5q1.5-1.56 2.97-2.3a9 9 0 0 1 4.37-.95.75.75 0 0 1 .75.75v1.98l5.13-4.95L16 4.38z"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><path d="M8 6H6v2h2zm-5-.75C3 4.01 4 3 5.25 3h3.5C9.99 3 11 4 11 5.25v3.5C11 9.99 10 11 8.75 11h-3.5C4.01 11 3 10 3 8.75zm2.25-.75a.75.75 0 0 0-.75.75v3.5c0 .41.34.75.75.75h3.5c.41 0 .75-.34.75-.75v-3.5a.75.75 0 0 0-.75-.75zM6 16h2v2H6zm-3-.75C3 14.01 4 13 5.25 13h3.5C9.99 13 11 14 11 15.25v3.5C11 19.99 10 21 8.75 21h-3.5C4.01 21 3 20 3 18.75zm2.25-.75a.75.75 0 0 0-.75.75v3.5c0 .41.34.75.75.75h3.5c.41 0 .75-.34.75-.75v-3.5a.75.75 0 0 0-.75-.75zM18 6h-2v2h2zm-2.75-3C14.01 3 13 4 13 5.25v3.5C13 9.99 14 11 15.25 11h3.5C19.99 11 21 10 21 8.75v-3.5C21 4.01 20 3 18.75 3zm-.75 2.25c0-.41.34-.75.75-.75h3.5c.41 0 .75.34.75.75v3.5c0 .41-.34.75-.75.75h-3.5a.75.75 0 0 1-.75-.75zM13 13h2.75v2.75H13zm5.25 2.75h-2.5v2.5H13V21h2.75v-2.75h2.5V21H21v-2.75h-2.75zm0 0V13H21v2.75z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M18.25 20.5a.75.75 0 1 1 0 1.5h-13a.75.75 0 1 1 0-1.5zm-6.6-18.49h.1c.38 0 .7.28.74.64l.01.1v13.7l3.72-3.73a.75.75 0 0 1 .98-.07l.08.07c.27.27.3.68.07.98l-.07.08-5 5a.75.75 0 0 1-.97.07l-.09-.07-5-5a.75.75 0 0 1 .98-1.13l.08.07L11 16.43V2.76c0-.38.28-.7.65-.75h.1z"/></symbol>
+<symbol id="i-dismiss" viewBox="0 0 24 24"><path d="m4.4 4.55.07-.08a.75.75 0 0 1 .98-.07l.08.07L12 10.94l6.47-6.47a.75.75 0 1 1 1.06 1.06L13.06 12l6.47 6.47c.27.27.3.68.07.98l-.07.08a.75.75 0 0 1-.98.07l-.08-.07L12 13.06l-6.47 6.47a.75.75 0 0 1-1.06-1.06L10.94 12 4.47 5.53a.75.75 0 0 1-.07-.98l.07-.08z"/></symbol>
+<symbol id="i-delete" viewBox="0 0 24 24"><path d="M10 5h4a2 2 0 1 0-4 0M8.5 5a3.5 3.5 0 1 1 7 0h5.75a.75.75 0 0 1 0 1.5h-1.32l-1.17 12.11A3.75 3.75 0 0 1 15.03 22H8.97a3.75 3.75 0 0 1-3.73-3.39L4.07 6.5H2.75a.75.75 0 0 1 0-1.5zm2 4.75a.75.75 0 0 0-1.5 0v7.5a.75.75 0 0 0 1.5 0zM14.25 9c.41 0 .75.34.75.75v7.5a.75.75 0 0 1-1.5 0v-7.5c0-.41.34-.75.75-.75m-7.52 9.47a2.25 2.25 0 0 0 2.24 2.03h6.06c1.15 0 2.12-.88 2.24-2.03L18.42 6.5H5.58z"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><path d="M17.75 3C19.55 3 21 4.46 21 6.25v11.5c0 1.8-1.46 3.25-3.25 3.25H6.25A3.25 3.25 0 0 1 3 17.75V6.25C3 4.45 4.46 3 6.25 3zm.58 16.4-5.8-5.69a.75.75 0 0 0-.97-.07l-.08.07-5.81 5.7q.27.09.58.09h11.5q.3 0 .58-.1M17.75 4.5H6.25c-.97 0-1.75.78-1.75 1.75v11.5q.01.3.1.58l5.8-5.7a2.25 2.25 0 0 1 3.06-.1l.1.1 5.8 5.7q.13-.28.14-.58V6.25c0-.97-.78-1.75-1.75-1.75m-2.5 2a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5m0 1.5a.25.25 0 1 0 0 .5.25.25 0 0 0 0-.5"/></symbol>
+<symbol id="i-check-f" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m3.22 6.97-4.47 4.47-1.97-1.97a.75.75 0 0 0-1.06 1.06l2.5 2.5c.3.3.77.3 1.06 0l5-5a.75.75 0 1 0-1.06-1.06"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M10.73 19.8a.75.75 0 0 0 1.04-1.1l-6.25-5.95h14.73a.75.75 0 0 0 0-1.5H5.52l6.25-5.95a.75.75 0 0 0-1.04-1.1l-7.42 7.08a1 1 0 0 0 0 1.44z"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M3.28 2.22a.75.75 0 1 0-1.06 1.06l4.63 4.63a6 6 0 0 0-.77 2.1A4.5 4.5 0 0 0 6.5 19h11q.21 0 .42-.02l2.8 2.8a.75.75 0 0 0 1.06-1.06zM16.44 17.5H6.5a3 3 0 1 1 0-6h.26c.4 0 .73-.31.75-.71q.04-.96.45-1.77zm4.06-3c0 .78-.3 1.5-.79 2.03l1.06 1.06a4.48 4.48 0 0 0-2.85-7.57A6 6 0 0 0 8.99 5.8l1.11 1.1a4.5 4.5 0 0 1 6.4 3.87c.01.4.34.72.74.72h.26a3 3 0 0 1 3 3"/></symbol>
+<symbol id="i-warning-f" viewBox="0 0 24 24"><path d="M9.14 3.7a3.25 3.25 0 0 1 5.72 0l6.74 12.5a3.25 3.25 0 0 1-2.86 4.8H5.25a3.25 3.25 0 0 1-2.86-4.8zM12 15a1 1 0 1 0 0 2 1 1 0 0 0 0-2m0-7.5a.75.75 0 0 0-.75.75v4.5a.75.75 0 0 0 1.5 0v-4.5A.75.75 0 0 0 12 7.5"/></symbol>
+<symbol id="i-info-f" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 8.5a.75.75 0 0 0-.75.75v5a.75.75 0 0 0 1.5 0v-5a.75.75 0 0 0-.75-.75M12 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></symbol>
+<symbol id="i-error-f" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 12.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2M12 7a.75.75 0 0 0-.75.75v4.6a.75.75 0 0 0 1.5-.1v-4.5l-.01-.1a.75.75 0 0 0-.75-.65"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1-4.59 18.89L3.6 21.96a1.25 1.25 0 0 1-1.54-1.54l1.06-3.83A10 10 0 0 1 12 2m0 1.5a8.5 8.5 0 0 0-7.43 12.64l.15.27-1.1 3.98 3.98-1.11.27.15A8.5 8.5 0 1 0 12 3.5M8.75 13h4.5a.75.75 0 0 1 .1 1.5h-4.6a.75.75 0 0 1-.1-1.5zh4.5zm0-3.5h6.5a.75.75 0 0 1 .1 1.5h-6.6a.75.75 0 0 1-.1-1.5zh6.5z"/></symbol>
+</svg>
+<!--/ICONOS-->
+
+  <header class="appbar">
+    <svg class="ic appbar-logo" aria-hidden="true"><use href="#i-pizza"/></svg>
+    <h1 id="viewTitle" class="appbar-title">Menú</h1>
+    <span id="offlineBadge" class="appbar-badge" hidden><svg class="ic" aria-hidden="true"><use href="#i-cloud-off"/></svg>Sin conexión</span>
+    <button id="installTopBtn" class="btn btn-sm btn-on-brand" type="button" hidden>
+      <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Instalar
+    </button>
+    <button id="shareTopBtn" class="btn-icon on-brand" type="button" aria-label="Compartir el menú" title="Compartir el menú">
+      <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>
+    </button>
+  </header>
+
+  <div class="messages">
+    <div id="installBar" class="msgbar msgbar-info" role="status" hidden>
+      <svg class="ic msgbar-icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span class="msgbar-text">Instala la app para ver el menú y pedir desde la pantalla de inicio.</span>
+      <button id="installBarBtn" class="btn btn-sm btn-primary" type="button">Instalar</button>
+      <button id="installBarClose" class="btn-icon btn-icon-sm" type="button" aria-label="Ahora no" title="Ahora no">
+        <svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg>
+      </button>
+    </div>
+    <div id="updateBar" class="msgbar msgbar-info" role="status" hidden>
+      <svg class="ic msgbar-icon" aria-hidden="true"><use href="#i-info-f"/></svg>
+      <span class="msgbar-text">Hay una versión nueva del menú.</span>
+      <button id="updateBtn" class="btn btn-sm" type="button">Actualizar</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Menú (la parte de servicio: lo que ofrece el negocio) -->
+    <section id="view-menu" class="view" aria-label="Menú">
+      <div class="portada">
+        <img src="img/portada.jpg" alt="Mañana, Menú Pizza" width="1054" height="634">
+      </div>
+      <p class="caption list-caption">Elige tus pizzas y envía el pedido por WhatsApp.</p>
+      <ul id="listaMenu" class="list"></ul>
+
+      <button id="verFlyerBtn" class="card card-btn flyer-card" type="button">
+        <img src="img/menu.jpg" alt="" width="1054" height="1492" loading="lazy">
+        <span class="flyer-text">
+          <span class="flyer-title"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Ver el menú en imagen</span>
+          <span class="caption">Para guardarlo o compartirlo con quien quieras.</span>
+        </span>
+      </button>
+
+      <div id="contactoCard" class="card" hidden>
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>
+          <h2 class="subtitle">¿Consultas?</h2>
+        </div>
+        <div class="btn-row">
+          <a id="contactoWhatsapp" class="btn" href="#" target="_blank" rel="noopener" hidden>
+            <svg class="ic whatsapp-ic" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp
+          </a>
+          <a id="contactoLlamar" class="btn" href="#" hidden>
+            <svg class="ic" aria-hidden="true"><use href="#i-call"/></svg>Llamar
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ajustes -->
+    <section id="view-ajustes" class="view" aria-label="Ajustes" hidden>
+      <div id="installCard" class="card" hidden>
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+          <h2 class="subtitle">Instalar la app</h2>
+        </div>
+        <p class="muted">Queda en la pantalla de inicio con el nombre <strong>Pizza</strong> y el menú se ve aun sin internet.</p>
+        <button id="installBtn" class="btn btn-primary btn-block" type="button" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Instalar ahora
+        </button>
+        <p id="installStepsTitle" class="caption"></p>
+        <ol id="installSteps" class="steps"></ol>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
+          <h2 class="subtitle">Imagen del menú</h2>
+        </div>
+        <p class="muted">El menú completo con los precios, para enviarlo por WhatsApp o subirlo a los estados.</p>
+        <button id="shareFlyerBtn" class="btn btn-primary btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartir imagen del menú
+        </button>
+        <button id="downloadFlyerBtn" class="btn btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Descargar imagen
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>
+          <h2 class="subtitle">Compartir la aplicación</h2>
+        </div>
+        <p class="muted">Envía el enlace con el menú y los precios, o muestra el código QR para que lo escaneen.</p>
+        <div class="btn-row">
+          <a id="shareAppWhatsapp" class="btn" href="#" target="_blank" rel="noopener">
+            <svg class="ic whatsapp-ic" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp
+          </a>
+          <button id="shareAppOtherBtn" class="btn" type="button">
+            <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span>Otras apps</span>
+          </button>
+        </div>
+        <button id="qrBtn" class="btn btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>Mostrar código QR
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-pizza"/></svg>
+          <h2 class="subtitle">Pedido</h2>
+        </div>
+        <p id="pedidoInfo" class="muted"></p>
+        <button id="vaciarAjustesBtn" class="btn btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg>Vaciar pedido
+        </button>
+      </div>
+
+      <p id="versionInfo" class="caption center" style="margin-top:16px"></p>
+    </section>
+
+    <!-- Acerca de: quién hizo la app (oculta por ahora: NEGOCIO.mostrarAcerca en js/menu.js) -->
+    <section id="view-acerca" class="view" aria-label="Acerca de" hidden>
+      <div class="card autor">
+        <span class="avatar avatar-xl" aria-hidden="true">N</span>
+        <p class="caption autor-kicker">Esta app la hizo</p>
+        <h2 class="autor-nombre">Nestor</h2>
+        <p class="muted autor-texto">¿Necesitas una app como esta para tu negocio, o tienes alguna consulta? Escríbeme o llámame.</p>
+        <a class="autor-telefono" href="tel:+595984263723" aria-label="Llamar al +595 984 263 723">
+          <svg class="ic" aria-hidden="true"><use href="#i-call"/></svg>+595 984 263 723
+        </a>
+        <div class="autor-acciones">
+          <a class="btn btn-primary btn-block" href="https://wa.me/595984263723?text=Hola%20Nestor%2C%20te%20escribo%20desde%20la%20app%20Men%C3%BA%20Pizza." target="_blank" rel="noopener">
+            <svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Escribir por WhatsApp
+          </a>
+          <div class="btn-row">
+            <a class="btn" href="tel:+595984263723">
+              <svg class="ic" aria-hidden="true"><use href="#i-call"/></svg>Llamar
+            </a>
+            <a class="btn" href="sms:+595984263723">
+              <svg class="ic" aria-hidden="true"><use href="#i-comment"/></svg>Enviar SMS
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-pizza"/></svg>
+          <h2 class="subtitle">Menú Pizza</h2>
+        </div>
+        <p class="muted">El menú con los precios en el celular, aun sin internet, y el pedido directo por WhatsApp.</p>
+        <p class="caption">Hecho por Nestor · +595 984 263 723</p>
+      </div>
+    </section>
+
+    <button id="fab" class="fab" type="button" hidden>
+      <svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span id="fabLabel">Ver pedido</span>
+    </button>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="Secciones">
+    <button class="tabbar-item" role="tab" type="button" data-view="menu" aria-selected="true">
+      <svg class="ic ic-reg" aria-hidden="true"><use href="#i-pizza"/></svg><svg class="ic ic-fill" aria-hidden="true"><use href="#i-pizza-f"/></svg>Menú
+    </button>
+    <button class="tabbar-item" role="tab" type="button" data-view="ajustes" aria-selected="false">
+      <svg class="ic ic-reg" aria-hidden="true"><use href="#i-settings"/></svg><svg class="ic ic-fill" aria-hidden="true"><use href="#i-settings-f"/></svg>Ajustes
+    </button>
+    <button class="tabbar-item" role="tab" type="button" data-view="acerca" aria-selected="false" hidden>
+      <svg class="ic ic-reg" aria-hidden="true"><use href="#i-person-info"/></svg><svg class="ic ic-fill" aria-hidden="true"><use href="#i-person-info-f"/></svg>Acerca de
+    </button>
+  </nav>
+
+  <!-- Pedido -->
+  <dialog id="dlgPedido" class="dialog dialog-full dialog-gray" aria-labelledby="pedidoTitulo">
+    <form id="formPedido" class="dialog-form" novalidate>
+      <header class="dialog-header">
+        <button class="btn-icon" type="button" data-close aria-label="Volver al menú"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h2 id="pedidoTitulo" class="dialog-title">Tu pedido</h2>
+        <button id="vaciarBtn" class="btn-icon" type="button" aria-label="Vaciar pedido" title="Vaciar pedido"><svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg></button>
+      </header>
+      <div class="dialog-body">
+        <div class="card">
+          <ul id="pedidoLista" class="rows"></ul>
+          <div class="total-row">
+            <span>Total</span>
+            <strong id="pedidoTotal" class="num"></strong>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="field">
+            <label class="field-label" for="pedidoNombre">Tu nombre</label>
+            <span class="input"><input id="pedidoNombre" type="text" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Opcional"></span>
+          </div>
+          <div class="field">
+            <span class="field-label" id="pedidoEntregaLabel">Entrega</span>
+            <div class="radio-group" role="radiogroup" aria-labelledby="pedidoEntregaLabel">
+              <label class="radio"><input type="radio" name="entrega" value="retiro" checked><span class="radio-dot"></span>Paso a retirar</label>
+              <label class="radio"><input type="radio" name="entrega" value="delivery"><span class="radio-dot"></span>Delivery</label>
+            </div>
+          </div>
+          <div class="field" id="campoDireccion" hidden>
+            <label class="field-label" for="pedidoDireccion">Dirección</label>
+            <span class="input input-textarea"><textarea id="pedidoDireccion" rows="2" maxlength="300" placeholder="Calle, número y alguna referencia" autocomplete="street-address" autocapitalize="sentences"></textarea></span>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-label" for="pedidoNota">Comentario</label>
+            <span class="input input-textarea"><textarea id="pedidoNota" rows="2" maxlength="300" placeholder="Ej.: una sin aceitunas" autocapitalize="sentences"></textarea></span>
+          </div>
+        </div>
+      </div>
+      <footer class="dialog-actions">
+        <button class="btn" type="button" data-close>Seguir eligiendo</button>
+        <button class="btn btn-primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Enviar por WhatsApp</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Imagen del menú -->
+  <dialog id="dlgFlyer" class="dialog dialog-full dialog-dark" aria-labelledby="flyerTitulo">
+    <div class="dialog-form">
+      <header class="dialog-header">
+        <button class="btn-icon" type="button" data-close aria-label="Volver"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h2 id="flyerTitulo" class="dialog-title">Menú en imagen</h2>
+        <button id="flyerShareBtn" class="btn-icon" type="button" aria-label="Compartir imagen" title="Compartir imagen"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></button>
+      </header>
+      <div class="dialog-body flyer-body">
+        <img src="img/menu.jpg" alt="Menú Pizza: Mozzarella Gs. 25.000, Pepperoni Gs. 30.000, Pollo con Katupiri Gs. 40.000, Bacon con uva pasas Gs. 35.000, Bordes Gs. 35.000 y Gs. 45.000, Cuatro quesos Gs. 35.000" width="1054" height="1492">
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confirmar -->
+  <dialog id="dlgConfirmar" class="dialog dialog-alert" role="alertdialog" aria-labelledby="confTitulo" aria-describedby="confMensaje">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-body">
+        <h2 id="confTitulo" class="dialog-title"></h2>
+        <p id="confMensaje"></p>
+      </div>
+      <footer class="dialog-actions">
+        <button id="confNo" class="btn" value="no">Cancelar</button>
+        <button id="confSi" class="btn btn-primary" value="si">Aceptar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Cómo instalar -->
+  <dialog id="dlgInstalar" class="dialog" aria-labelledby="instalarTitulo">
+    <div class="dialog-form">
+      <div class="dialog-body">
+        <h2 id="instalarTitulo" class="dialog-title">Instalar la app</h2>
+        <p id="instalarIntro" class="muted" style="margin-top:4px"></p>
+        <ol id="instalarSteps" class="steps"></ol>
+      </div>
+      <footer class="dialog-actions">
+        <button class="btn btn-primary" type="button" data-close>Entendido</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Código QR -->
+  <dialog id="dlgQr" class="dialog" aria-labelledby="qrTitulo">
+    <div class="dialog-form">
+      <div class="dialog-body qr-body">
+        <h2 id="qrTitulo" class="dialog-title">Código QR del menú</h2>
+        <p class="muted" style="margin-top:4px">Que lo escaneen con la cámara del celular para ver el menú y pedir.</p>
+        <div id="qrBox" class="qr-box"></div>
+        <p id="qrUrl" class="qr-url"></p>
+      </div>
+      <footer class="dialog-actions">
+        <button class="btn" type="button" data-close>Cerrar</button>
+        <button id="qrShareBtn" class="btn btn-primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartir imagen</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <svg class="ic" aria-hidden="true"><use id="toastIcon" href="#i-info-f"/></svg>
+    <span id="toastText"></span>
+  </div>
+</body>
+</html>
