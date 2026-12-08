@@ -3,7 +3,7 @@ import { NEGOCIO, MENU, OPCIONES, fmtGs } from './menu.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const APP_VERSION = 'v1';
+const APP_VERSION = 'v2';
 const TITLES = { menu: 'Menú', ajustes: 'Ajustes', acerca: 'Acerca de' };
 const FLYER_URL = 'img/menu.jpg';
 const FLYER_FILE = 'menu-pizza.jpg';
@@ -28,6 +28,30 @@ function icon(name, cls = '') {
 
 function plural(n, uno, varios) {
   return `${n} ${n === 1 ? uno : varios}`;
+}
+
+/* ---------- Google Analytics ---------- */
+
+// Envía un evento a Analytics. Si la etiqueta no cargó (sin internet, bloqueador), no pasa nada.
+function track(name, params = {}) {
+  try {
+    window.gtag?.('event', name, params);
+  } catch { /* sin Analytics */ }
+}
+
+function gaItem(o, quantity) {
+  return {
+    item_id: o.id,
+    item_name: o.nombre,
+    item_category: MENU.find((p) => p.id === o.pizza)?.nombre,
+    price: o.precio,
+    quantity,
+  };
+}
+
+function gaPedido() {
+  const { lineas: ls, cantidad, total } = resumen();
+  return { currency: 'PYG', value: total, cantidad, items: ls.map((l) => gaItem(l, l.cantidad)) };
 }
 
 let toastTimer;
@@ -100,7 +124,13 @@ function resumen() {
 }
 
 function cambiarCantidad(id, delta) {
-  const n = Math.max(0, Math.min(99, (state.pedido[id] || 0) + delta));
+  const antes = state.pedido[id] || 0;
+  const n = Math.max(0, Math.min(99, antes + delta));
+  if (n === antes) return;
+  const o = POR_ID.get(id);
+  track(n > antes ? 'add_to_cart' : 'remove_from_cart', {
+    currency: 'PYG', value: o.precio, items: [gaItem(o, 1)],
+  });
   if (n) state.pedido[id] = n;
   else delete state.pedido[id];
   guardarPedido();
@@ -119,6 +149,7 @@ async function vaciarPedido() {
     ok: 'Vaciar',
   });
   if (!ok) return;
+  track('vaciar_pedido', gaPedido());
   state.pedido = {};
   guardarPedido();
   if ($('#dlgPedido').open) $('#dlgPedido').close();
@@ -167,6 +198,7 @@ function abrirPedido() {
   $('#campoDireccion').hidden = entrega !== 'delivery';
   renderPedido();
   $('#dlgPedido').showModal();
+  track('view_cart', gaPedido());
 }
 
 function enviarPedido() {
@@ -179,6 +211,9 @@ function enviarPedido() {
   }
   // Se recuerdan el nombre y la dirección para el próximo pedido (el comentario no).
   localStorage.setItem('pedidoDatos', JSON.stringify({ nombre: d.nombre, entrega: d.entrega, direccion: d.direccion }));
+  // El pedido enviado es la conversión principal: marcar "generate_lead" como evento clave en Analytics.
+  // No se envían el nombre, la dirección ni el comentario del cliente.
+  track('generate_lead', { ...gaPedido(), metodo: 'whatsapp', entrega: d.entrega });
   window.open(waLink(textoPedido()), '_blank', 'noopener');
 }
 
@@ -314,17 +349,19 @@ function download(file) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// Devuelve cómo se compartió ('menu_celular' o 'descarga'), o null si la persona canceló.
 async function shareFile(file, title, text) {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title, ...(text ? { text } : {}) });
-      return;
+      return 'menu_celular';
     } catch (e) {
-      if (e.name === 'AbortError') return;
+      if (e.name === 'AbortError') return null;
     }
   }
   download(file);
   toast('Este navegador no deja compartir archivos: se descargó la imagen.', { ms: 5000 });
+  return 'descarga';
 }
 
 async function flyerFile() {
@@ -335,7 +372,8 @@ async function flyerFile() {
 
 async function compartirFlyer() {
   try {
-    await shareFile(await flyerFile(), NEGOCIO.nombre, `${NEGOCIO.nombre}: pide por WhatsApp desde ${appUrl()}`);
+    const method = await shareFile(await flyerFile(), NEGOCIO.nombre, `${NEGOCIO.nombre}: pide por WhatsApp desde ${appUrl()}`);
+    if (method) track('share', { method, content_type: 'imagen_menu' });
   } catch (e) {
     toast(e.message, { intent: 'error' });
   }
@@ -344,6 +382,7 @@ async function compartirFlyer() {
 async function descargarFlyer() {
   try {
     download(await flyerFile());
+    track('descargar_imagen_menu');
   } catch (e) {
     toast(e.message, { intent: 'error' });
   }
@@ -354,6 +393,7 @@ async function compartirApp() {
   if (navigator.share) {
     try {
       await navigator.share({ title: NEGOCIO.nombre, text });
+      track('share', { method: 'menu_celular', content_type: 'app' });
       return;
     } catch (e) {
       if (e.name === 'AbortError') return;
@@ -361,6 +401,7 @@ async function compartirApp() {
   }
   try {
     await navigator.clipboard.writeText(text);
+    track('share', { method: 'copiar_enlace', content_type: 'app' });
     toast('Texto copiado. Pégalo en WhatsApp.', { intent: 'success' });
   } catch {
     toast('No se pudo copiar el texto.', { intent: 'error' });
@@ -445,6 +486,7 @@ function openQr() {
   $('#qrBox').innerHTML = qrSvg(makeQr(url), `Código QR para abrir ${url}`);
   $('#qrUrl').textContent = url;
   $('#dlgQr').showModal();
+  track('mostrar_qr');
 }
 
 async function shareQrImage() {
@@ -454,7 +496,8 @@ async function shareQrImage() {
     toast('No se pudo crear la imagen.', { intent: 'error' });
     return;
   }
-  shareFile(new File([blob], 'qr-menu-pizza.png', { type: 'image/png' }), `Código QR de ${NEGOCIO.nombre}`);
+  const method = await shareFile(new File([blob], 'qr-menu-pizza.png', { type: 'image/png' }), `Código QR de ${NEGOCIO.nombre}`);
+  if (method) track('share', { method, content_type: 'qr' });
 }
 
 /* ---------- Instalación y actualizaciones ---------- */
@@ -527,6 +570,7 @@ async function instalar() {
   installPrompt = null; // cada aviso de Chrome se puede usar una sola vez
   prompt.prompt();
   const { outcome } = await prompt.userChoice;
+  track('instalar_respuesta', { resultado: outcome === 'accepted' ? 'aceptado' : 'rechazado' });
   if (outcome === 'accepted') localStorage.setItem('avisoInstalarOculto', '1');
   renderInstall();
 }
@@ -540,6 +584,7 @@ function setupInstall() {
   window.addEventListener('appinstalled', () => {
     installed = true;
     installPrompt = null;
+    track('app_instalada');
     renderInstall();
     toast('App instalada. Ya la tienes en la pantalla de inicio.', { intent: 'success', ms: 5000 });
   });
@@ -596,7 +641,12 @@ function setupOnlineBadge() {
 /* ---------- Eventos ---------- */
 
 function bindEvents() {
-  for (const tab of $$('.tabbar-item')) tab.addEventListener('click', () => switchView(tab.dataset.view));
+  for (const tab of $$('.tabbar-item')) {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.view !== state.view) track('ver_seccion', { seccion: tab.dataset.view });
+      switchView(tab.dataset.view);
+    });
+  }
   for (const btn of $$('[data-close]')) btn.addEventListener('click', () => btn.closest('dialog').close());
   // Tocar fuera de un diálogo chico lo cierra.
   for (const id of ['#dlgQr', '#dlgInstalar']) {
@@ -628,7 +678,13 @@ function bindEvents() {
     });
   }
 
-  $('#verFlyerBtn').addEventListener('click', () => $('#dlgFlyer').showModal());
+  $('#verFlyerBtn').addEventListener('click', () => {
+    $('#dlgFlyer').showModal();
+    track('ver_imagen_menu');
+  });
+  $('#shareAppWhatsapp').addEventListener('click', () => track('share', { method: 'whatsapp', content_type: 'app' }));
+  $('#contactoWhatsapp').addEventListener('click', () => track('contacto_whatsapp'));
+  $('#contactoLlamar').addEventListener('click', () => track('contacto_telefono'));
   $('#flyerShareBtn').addEventListener('click', compartirFlyer);
   $('#shareFlyerBtn').addEventListener('click', compartirFlyer);
   $('#downloadFlyerBtn').addEventListener('click', descargarFlyer);

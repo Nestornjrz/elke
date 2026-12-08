@@ -1,7 +1,7 @@
 // Service worker: guarda la app para que el menú se vea sin internet.
 // Cambia VERSION cada vez que publiques cambios (por ejemplo, precios nuevos en js/menu.js).
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `shell-${VERSION}`;
 
 const SHELL = [
